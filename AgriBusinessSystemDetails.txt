@@ -1,0 +1,1432 @@
+# Agricultural Supply Chain & Market Linkage Platform
+## Complete Architecture Documentation
+
+**Version:** 2.0  
+**Last Updated:** January 1, 2026  
+**Frontend:** Angular 21+  
+**Backend:** Spring Boot 3.2+, Python 3.11+
+
+---
+
+## Table of Contents
+
+1. [Executive Summary](#executive-summary)
+2. [System Overview](#system-overview)
+3. [Technology Stack](#technology-stack)
+4. [High-Level Architecture](#high-level-architecture)
+5. [Microservices Detailed Description](#microservices-detailed-description)
+6. [Frontend Architecture (Angular 21+)](#frontend-architecture)
+7. [Database Design Strategy](#database-design-strategy)
+8. [Event-Driven Architecture](#event-driven-architecture)
+9. [Security Architecture](#security-architecture)
+10. [Deployment & Infrastructure](#deployment-infrastructure)
+
+---
+
+## Executive Summary
+
+### Problem Statement
+Farmers in Bangladesh face:
+- **40-60% price loss** due to middlemen exploitation
+- **Lack of transparency** in market pricing
+- **20-30% post-harvest losses** due to poor storage
+- **Limited access** to buyers, logistics, and credit
+- **Inefficient supply chain** with multiple intermediaries
+
+### Solution Overview
+A comprehensive digital ecosystem that:
+- **Direct Marketplace**: Connects 50,000+ farmers with 5,000+ buyers
+- **Price Intelligence**: Real-time and historical market prices across Bangladesh
+- **AI/ML Services**: Crop disease detection, yield prediction, demand forecasting
+- **Logistics Integration**: Cold storage booking, transportation scheduling
+- **Financial Services**: Payment processing, escrow, micro-loans, credit scoring
+- **Transparency**: Blockchain-inspired transaction records, ratings & reviews
+
+### Success Metrics (Year 1)
+- **50,000+ farmers** registered
+- **$5M+ GMV** (Gross Merchandise Value)
+- **20% income increase** for farmers
+- **15% reduction** in post-harvest losses
+- **99.9% uptime** with <500ms API response time
+
+---
+
+## System Overview
+
+### Core Features
+
+#### 1. **Marketplace Platform**
+- Product listing with multi-image support
+- Advanced search with filters (category, location, price range, quality grade)
+- Real-time inventory management
+- Bulk order bidding system
+- Quality certification and grading
+
+#### 2. **Price Intelligence System**
+- Real-time market prices from TCB, DAM, and local markets
+- Historical price trends with ML-based forecasting
+- Price alerts via SMS/push notifications
+- Comparative pricing across districts
+- Seasonal trend analysis
+
+#### 3. **Supply Chain Management**
+- End-to-end order tracking (farmer → logistics → buyer)
+- Multi-party order fulfillment with status updates
+- Cold storage facility booking and monitoring
+- Transportation scheduling with route optimization
+- Quality inspection checkpoints
+
+#### 4. **Financial Services**
+- Multi-gateway payment (bKash, Nagad, Rocket, bank transfer)
+- Escrow services (hold payment until delivery confirmation)
+- Micro-loan marketplace with lender matching
+- Invoice financing for buyers
+- Credit scoring for farmers based on transaction history
+
+#### 5. **AI/ML Services**
+- Crop disease detection using CNN (ResNet, EfficientNet)
+- Yield prediction based on weather, soil, historical data
+- Demand forecasting using time-series models
+- Personalized product recommendations
+- Weather-based farming advice
+
+#### 6. **Community & Support**
+- Farmer forums and discussion boards
+- Expert Q&A system
+- Best practices and success stories
+- Video tutorials (Bengali language)
+- Direct messaging between buyers and farmers
+
+---
+
+## Technology Stack
+
+### Frontend Stack
+```yaml
+Framework: Angular 21+ (with Standalone Components)
+State Management: NgRx Signals + NgRx Store + Entity
+UI Components: Angular Material 17+ + Custom Components
+Styling: Tailwind CSS 3.4+
+PWA: Angular Service Worker (offline-first)
+Build Tool: esbuild (Angular 21 default, faster builds)
+HTTP: HttpClient with interceptors
+Forms: Reactive Forms with custom validators
+i18n: @angular/localize (Bengali + English)
+Charts: ngx-charts + ApexCharts
+Maps: Leaflet + Google Maps API
+Camera: @capacitor/camera (for mobile)
+Testing: Jest (unit) + Cypress (e2e)
+Performance: OnPush change detection, lazy loading, virtual scrolling
+```
+
+### Backend - Spring Boot Services
+```yaml
+Framework: Spring Boot 3.2.x
+Java: 17 (LTS)
+API Gateway: Spring Cloud Gateway 4.x
+Security: Spring Security 6.x + OAuth2 Resource Server
+Service Discovery: Eureka / Consul
+Configuration: Spring Cloud Config Server
+Database: Spring Data JPA + QueryDSL
+Validation: Jakarta Bean Validation (Hibernate Validator)
+Messaging: Spring Kafka, Spring AMQP (RabbitMQ)
+Caching: Spring Cache + Redis
+Resilience: Resilience4j (Circuit Breaker, Rate Limiter, Retry)
+Monitoring: Spring Boot Actuator + Micrometer
+API Docs: SpringDoc OpenAPI 3
+Scheduling: Spring Scheduler
+Testing: JUnit 5, Testcontainers, MockMvc
+```
+
+### Backend - Python Services
+```yaml
+Framework: FastAPI 0.104+
+Python: 3.11
+ML Libraries: TensorFlow 2.15, PyTorch 2.1, Scikit-learn
+Data Processing: Pandas, NumPy, Polars
+Computer Vision: OpenCV, Pillow
+Deep Learning: YOLO v8, ResNet-50, EfficientNet-B7
+Time-Series: Prophet, LSTM models
+API Docs: Automatic OpenAPI/Swagger
+Async: asyncio, httpx
+Testing: pytest, pytest-asyncio
+```
+
+### Databases & Storage
+```yaml
+Primary Database: 
+  - PostgreSQL 15.x (ACID compliance)
+  - Sharding strategy: By district/region
+  - Connection Pooling: HikariCP (Spring Boot)
+  - Replication: Streaming replication (primary + 2 replicas)
+
+Cache Layer:
+  - Redis 7.x (Cluster mode for HA)
+  - Sentinel for automatic failover
+  - Usage: Session storage, API cache, rate limiting
+
+Search Engine:
+  - ElasticSearch 8.x
+  - Bengali language analyzer
+  - Fuzzy matching, geo-spatial queries
+  - Product catalog indexing
+
+NoSQL Database:
+  - MongoDB 6.x
+  - Product metadata (flexible schema)
+  - User activity logs
+  - Chat messages
+
+Time-Series Database:
+  - TimescaleDB (PostgreSQL extension)
+  - Price history tracking
+  - Metrics aggregation
+  - Automated retention policies
+
+Object Storage:
+  - MinIO (self-hosted) / AWS S3
+  - Product images, documents
+  - User avatars, verification docs
+```
+
+### Message Brokers
+```yaml
+Event Streaming:
+  - Apache Kafka 3.6
+  - 12 partitions for high-traffic topics
+  - 3x replication factor
+  - Schema Registry (Avro schemas)
+  - Kafka Streams for real-time processing
+
+Task Queue:
+  - RabbitMQ 3.12
+  - Priority queues (HIGH, MEDIUM, LOW)
+  - Dead letter exchanges
+  - Delayed message plugin
+  - Message TTL and retries
+```
+
+### Infrastructure & DevOps
+```yaml
+Containerization: Docker 24.x
+Orchestration: Kubernetes 1.28+ (EKS/AKS/GKE)
+CI/CD: GitHub Actions / GitLab CI
+Cloud Provider: AWS / DigitalOcean / Local
+CDN: CloudFlare / AWS CloudFront
+Load Balancer: Nginx / HAProxy
+Service Mesh: Istio (optional for advanced routing)
+
+Monitoring Stack:
+  - Prometheus (metrics collection)
+  - Grafana (visualization)
+  - AlertManager (alerting)
+
+Logging Stack:
+  - ElasticSearch (log storage)
+  - Logstash (log aggregation)
+  - Kibana (log visualization)
+  - Fluentd (log shipping)
+
+Tracing:
+  - Jaeger / OpenTelemetry
+  - Distributed tracing across services
+
+Secrets Management:
+  - HashiCorp Vault / AWS Secrets Manager
+```
+
+---
+
+## High-Level Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        Client Layer                              │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
+│  │ Web App      │  │ Mobile PWA   │  │ Admin Panel  │          │
+│  │ (Angular 21) │  │ (Angular 21) │  │ (Angular 21) │          │
+│  │ + Material   │  │ + Capacitor  │  │ + DataTables │          │
+│  └──────────────┘  └──────────────┘  └──────────────┘          │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      CDN Layer (CloudFlare)                      │
+│        [Static Assets, Images, JS/CSS, Media Files]             │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                Load Balancer (Nginx/HAProxy)                     │
+│      [SSL Termination, Health Checks, Request Routing]          │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│              API Gateway (Spring Cloud Gateway)                  │
+│  [JWT Validation, Rate Limiting, Circuit Breaker,               │
+│   Request Routing, Response Aggregation, CORS,                  │
+│   Request Logging, API Composition]                             │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│Auth Service  │    │User Service  │    │Product Svc   │
+│(Spring Boot) │    │(Spring Boot) │    │(Spring Boot) │
+│Port: 8081    │    │Port: 8082    │    │Port: 8083    │
+└──────────────┘    └──────────────┘    └──────────────┘
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│Order Service │    │Payment Svc   │    │Logistics Svc │
+│(Spring Boot) │    │(Spring Boot) │    │(Spring Boot) │
+│Port: 8084    │    │Port: 8085    │    │Port: 8086    │
+└──────────────┘    └──────────────┘    └──────────────┘
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│Analytics Svc │    │Notification  │    │Image Service │
+│(Python)      │    │Service       │    │(Python)      │
+│Port: 8087    │    │(Spring Boot) │    │Port: 8088    │
+└──────────────┘    │Port: 8089    │    └──────────────┘
+        │            └──────────────┘           │
+        ▼                     │                 ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│Price Service │    │Weather Svc   │    │ML Service    │
+│(Python)      │    │(Spring Boot) │    │(Python)      │
+│Port: 8090    │    │Port: 8091    │    │Port: 8092    │
+└──────────────┘    └──────────────┘    └──────────────┘
+        │
+        └─────────────────────┼─────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    Message Broker Layer                          │
+│  ┌────────────────────────┐  ┌────────────────────────┐        │
+│  │  Apache Kafka          │  │  RabbitMQ              │        │
+│  │  (Event Streaming)     │  │  (Task Queue)          │        │
+│  │  13 Topics, Clustered  │  │  Priority Queues       │        │
+│  └────────────────────────┘  └────────────────────────┘        │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│PostgreSQL    │    │Redis Cluster │    │ElasticSearch │
+│(Sharded)     │    │(Cache/Sess)  │    │(Search)      │
+│4 Shards      │    │3 Nodes       │    │3 Nodes       │
+└──────────────┘    └──────────────┘    └──────────────┘
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│MongoDB       │    │TimescaleDB   │    │MinIO/S3      │
+│(Metadata)    │    │(Time-series) │    │(Objects)     │
+│Replica Set   │    │Hypertables   │    │Distributed   │
+└──────────────┘    └──────────────┘    └──────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│           Observability & Monitoring Layer                       │
+│  Prometheus + Grafana + ELK Stack + Jaeger + AlertManager      │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Microservices Detailed Description
+
+### 1. Authentication Service (Port: 8081)
+
+**Technology:** Spring Boot 3.2, Spring Security 6, OAuth2, Redis, PostgreSQL
+
+**Primary Responsibilities:**
+- User registration with phone number (OTP-based) or email/password
+- Multi-factor authentication (MFA) support
+- OAuth2 social login integration (Google, Facebook, Apple)
+- JWT token generation (access token + refresh token)
+- Token validation and introspection
+- Token refresh mechanism with rotation
+- Token revocation and blacklisting
+- Session management across devices
+- Role-based access control (RBAC) setup
+- Security audit logging (login attempts, password changes)
+- Password reset workflow via OTP
+- Account lockout after failed attempts
+- Device fingerprinting for suspicious activity detection
+
+**Key Features:**
+- **Stateless Authentication**: All auth state stored in JWT, no server-side sessions
+- **Token Management**: Short-lived access tokens (15 min), longer refresh tokens (7 days)
+- **Rate Limiting**: Protect against brute force (10 attempts/hour per phone/IP)
+- **OTP System**: 6-digit OTP with 5-minute expiry, max 3 verification attempts
+- **Multi-device Support**: Track active sessions per user, allow remote logout
+- **Security Headers**: CORS, CSP, X-Frame-Options, HSTS
+
+**Database Tables:**
+- `users` - Core user credentials and status
+- `oauth_providers` - Social login provider mappings
+- `refresh_tokens` - Refresh token registry with device info
+- `otp_records` - OTP generation and verification tracking
+- `security_audit_log` - Security event logging
+- `user_sessions` - Active session tracking
+
+**API Endpoints:**
+- POST `/auth/register` - New user registration
+- POST `/auth/login` - Login with credentials
+- POST `/auth/send-otp` - Generate and send OTP
+- POST `/auth/verify-otp` - Verify OTP and issue tokens
+- POST `/auth/refresh` - Refresh access token
+- POST `/auth/logout` - Logout and revoke tokens
+- POST `/auth/forgot-password` - Initiate password reset
+- POST `/auth/reset-password` - Complete password reset
+- GET `/auth/validate` - Validate token (internal use)
+- GET `/auth/sessions` - Get active sessions
+- DELETE `/auth/sessions/{id}` - Revoke specific session
+
+**Integration Points:**
+- **User Service**: Publish `user.registered`, `user.login` events
+- **Notification Service**: Send OTP via SMS/Email
+- **Redis**: Token storage, rate limiting, OTP caching
+- **API Gateway**: Token validation for all protected routes
+
+---
+
+### 2. User Service (Port: 8082)
+
+**Technology:** Spring Boot 3.2, Spring Data JPA, PostgreSQL, Redis, ElasticSearch, MinIO
+
+**Primary Responsibilities:**
+- User profile management (farmer profiles, buyer profiles)
+- Document upload and verification (KYC process)
+- Farmer verification workflow (NID, land deed, bank details)
+- Buyer business verification (trade license, tax certificate)
+- User rating and review system
+- Profile search and discovery (find farmers by location/crop)
+- User statistics and performance metrics
+- Profile completion tracking
+- User preferences management (language, notifications)
+- Avatar and document storage
+- Certification management (organic, quality standards)
+- User activity tracking
+
+**Key Features:**
+- **Dual Profile System**: Separate profiles for farmers and buyers with different fields
+- **Verification Workflow**: Multi-step document verification with admin approval
+- **Rating System**: 5-star rating with categories (quality, communication, timeliness)
+- **Profile Completion**: Calculate completion percentage, suggest missing fields
+- **Geo-location**: Store farm GPS coordinates for proximity search
+- **Search**: ElasticSearch-powered user discovery with filters
+- **Statistics**: Materialized views for performance (total sales, ratings, revenue)
+
+**Database Tables:**
+- `farmer_profiles` - Farmer-specific information
+- `buyer_profiles` - Buyer/business information
+- `verification_documents` - KYC documents with status
+- `user_ratings` - Ratings and reviews
+- `user_preferences` - User settings
+- `user_stats` (materialized view) - Aggregated statistics
+- `certifications` - Quality certifications
+
+**API Endpoints:**
+- GET `/users/profile` - Get current user profile
+- PUT `/users/profile` - Update profile information
+- POST `/users/profile/avatar` - Upload profile picture
+- GET `/users/{id}` - Get public user profile
+- POST `/users/verify-document` - Submit verification document
+- GET `/users/verification-status` - Check verification status
+- POST `/users/ratings` - Submit rating/review
+- GET `/users/{id}/ratings` - Get user ratings
+- GET `/users/farmers` - Search farmers with filters
+- GET `/users/buyers` - Search buyers
+- PUT `/users/preferences` - Update preferences
+- GET `/users/stats` - Get user statistics
+- GET `/users/completion` - Get profile completion status
+
+**Integration Points:**
+- **Auth Service**: Consume `user.registered` for profile initialization
+- **Order Service**: Consume `order.completed` to calculate statistics
+- **Notification Service**: Send verification status updates
+- **Storage Service**: Upload documents to MinIO/S3
+- **ElasticSearch**: Index user profiles for search
+
+---
+
+### 3. Product Service (Port: 8083)
+
+**Technology:** Spring Boot 3.2, PostgreSQL, MongoDB, ElasticSearch, Redis, MinIO
+
+**Primary Responsibilities:**
+- Product catalog management (CRUD operations)
+- Multi-image upload with primary image designation
+- Product categorization with hierarchical categories
+- Inventory tracking and stock management
+- Quality grading system (Grade A, B, C)
+- Organic certification tracking
+- Product search with advanced filters
+- Geographic search (products within X km)
+- Product recommendations (collaborative filtering)
+- Product view tracking and trending products
+- Price history for products
+- Seasonal product highlighting
+- Bulk listing support for farmers
+
+**Key Features:**
+- **Flexible Schema**: PostgreSQL for structured data, MongoDB for flexible attributes
+- **Advanced Search**: ElasticSearch with Bengali analyzer, fuzzy matching
+- **Geo-spatial Queries**: Find products near buyer location
+- **Image Pipeline**: Automatic thumbnail generation, compression
+- **Caching Strategy**: Redis cache for popular products, category listings
+- **Real-time Inventory**: Decrement stock on order, automatic status updates
+- **Recommendation Engine**: Suggest products based on buyer history
+
+**Database Tables:**
+- `products` - Core product information
+- `product_images` - Product images with sort order
+- `product_categories` - Hierarchical category structure
+- `product_variants` - Product variations (quality grades)
+- `product_views` - View tracking for analytics
+- `inventory_logs` - Stock change history
+
+**MongoDB Collections:**
+- `product_metadata` - Flexible product attributes
+- `product_specifications` - Product-specific specs
+
+**API Endpoints:**
+- GET `/products` - List/search products with pagination
+- GET `/products/{id}` - Get product details
+- POST `/products` - Create new product listing
+- PUT `/products/{id}` - Update product
+- PATCH `/products/{id}/inventory` - Update inventory
+- POST `/products/{id}/images` - Upload product images
+- DELETE `/products/{id}/images/{imageId}` - Delete image
+- DELETE `/products/{id}` - Delete product (soft delete)
+- GET `/products/recommendations` - Personalized recommendations
+- GET `/products/trending` - Get trending products
+- GET `/products/nearby` - Find products by location
+- GET `/products/categories` - Get category tree
+
+**Integration Points:**
+- **Order Service**: Reserve inventory on order creation
+- **Analytics Service**: Publish product view events
+- **Image Service**: Process and optimize images
+- **User Service**: Verify farmer before allowing product creation
+- **ElasticSearch**: Real-time product indexing
+
+---
+
+### 4. Order Service (Port: 8084)
+
+**Technology:** Spring Boot 3.2, PostgreSQL, Kafka, Redis
+
+**Primary Responsibilities:**
+- Order creation and validation
+- Order lifecycle management (10+ states)
+- Multi-item order support (multiple farmers)
+- Order status tracking with events
+- Saga orchestration for distributed transactions
+- Order cancellation with compensation logic
+- Order history and filtering
+- Bulk order handling
+- Order notifications at each stage
+- Delivery scheduling
+- Order-level discounts and promotions
+- Order invoice generation
+- Failed order retry mechanism
+
+**Key Features:**
+- **Saga Pattern**: Coordinate order → payment → logistics with compensation
+- **Event Sourcing**: Store all order state changes as events
+- **State Machine**: Strict state transitions with validation
+- **Compensation**: Automatic rollback on failure (refund, inventory restore)
+- **Split Orders**: Single order with items from multiple farmers
+- **Real-time Updates**: WebSocket notifications for order status
+
+**Order Lifecycle States:**
+```
+CREATED → PAYMENT_PENDING → PAYMENT_CONFIRMED → 
+FARMER_CONFIRMED → PACKED → PICKED_UP → IN_TRANSIT → 
+OUT_FOR_DELIVERY → DELIVERED → COMPLETED
+                ↓
+         CANCELLED / REFUNDED
+```
+
+**Database Tables:**
+- `orders` - Order header information
+- `order_items` - Line items with farmer mapping
+- `order_events` - Event sourcing log
+- `order_saga_state` - Saga coordination state
+- `order_cancellations` - Cancellation requests with reasons
+
+**API Endpoints:**
+- POST `/orders` - Create new order
+- GET `/orders` - List orders with filters
+- GET `/orders/{id}` - Get order details
+- PUT `/orders/{id}/status` - Update order status
+- POST `/orders/{id}/cancel` - Cancel order
+- GET `/orders/{id}/tracking` - Get tracking information
+- GET `/orders/{id}/invoice` - Generate invoice
+- POST `/orders/{id}/confirm` - Farmer confirms order
+- GET `/orders/history` - Order history for user
+
+**Kafka Topics Produced:**
+- `order.created` - New order created
+- `order.payment.requested` - Request payment processing
+- `order.confirmed` - Order confirmed by farmer
+- `order.packed` - Order packed and ready
+- `order.completed` - Order successfully delivered
+- `order.cancelled` - Order cancelled
+
+**Integration Points:**
+- **Product Service**: Reserve inventory, check availability
+- **Payment Service**: Initiate payment, handle payment status
+- **Logistics Service**: Assign shipment, track delivery
+- **Notification Service**: Send order updates to buyer and farmer
+- **Analytics Service**: Track order metrics
+
+---
+
+### 5. Payment Service (Port: 8085)
+
+**Technology:** Spring Boot 3.2, PostgreSQL, External Payment Gateway APIs
+
+**Primary Responsibilities:**
+- Payment gateway integration (bKash, Nagad, Rocket, bank transfer)
+- Payment processing with idempotency
+- Escrow management (hold funds until delivery)
+- Payment status tracking and reconciliation
+- Refund processing with approval workflow
+- Failed payment retry mechanism
+- Payment method management
+- Transaction history and reporting
+- Invoice generation
+- Payment webhook handling
+- Fraud detection (basic rules)
+- Payment analytics and commission calculation
+
+**Key Features:**
+- **Multi-Gateway Support**: Multiple payment providers with fallback
+- **Idempotency**: Prevent duplicate charges using idempotency keys
+- **Escrow System**: Hold payment in escrow until buyer confirms delivery
+- **Circuit Breaker**: Handle gateway failures gracefully
+- **Webhook Security**: Verify webhook signatures
+- **Retry Logic**: Exponential backoff for failed payments
+- **PCI Compliance**: No card data storage, tokenization
+
+**Database Tables:**
+- `payments` - Payment transaction records
+- `payment_methods` - Saved payment methods
+- `escrow_accounts` - Funds held in escrow
+- `refunds` - Refund requests and processing
+- `payment_webhooks` - Webhook event log
+- `payment_reconciliation` - Daily reconciliation records
+
+**API Endpoints:**
+- POST `/payments/initiate` - Initiate payment
+- GET `/payments/{id}/status` - Get payment status
+- POST `/payments/webhook` - Payment gateway webhook
+- POST `/payments/{id}/refund` - Request refund
+- GET `/payments/history` - Payment history
+- POST `/payments/methods` - Save payment method
+- DELETE `/payments/methods/{id}` - Remove payment method
+- POST `/payments/escrow/release` - Release escrow funds
+- GET `/payments/invoices` - Get invoices
+- POST `/payments/retry/{id}` - Retry failed payment
+
+**Integration Points:**
+- **Order Service**: Consume `order.payment.requested`, publish `payment.completed`
+- **User Service**: Validate user payment eligibility
+- **Notification Service**: Send payment confirmation SMS/email
+- **External APIs**: bKash, Nagad, Rocket payment gateways
+
+---
+
+### 6. Logistics Service (Port: 8086)
+
+**Technology:** Spring Boot 3.2, PostgreSQL, External GPS APIs
+
+**Primary Responsibilities:**
+- Shipment creation and assignment
+- Transportation provider management
+- Real-time GPS tracking integration
+- Delivery route optimization
+- Cold storage facility management
+- Storage booking and availability checking
+- Delivery scheduling and assignment
+- Proof of delivery (POD) capture
+- Delivery performance metrics
+- Failed delivery handling
+- Return logistics management
+- Delivery zone management
+
+**Key Features:**
+- **Multi-Provider**: Support multiple logistics partners
+- **GPS Integration**: Real-time location tracking
+- **Storage Booking**: Reserve cold storage slots
+- **Route Optimization**: Suggest optimal delivery routes
+- **POD**: Capture delivery signature/photo
+- **Temperature Monitoring**: Track cold chain integrity
+
+**Database Tables:**
+- `shipments` - Shipment records with tracking
+- `tracking_events` - GPS location history
+- `logistics_providers` - Partner details and coverage
+- `delivery_zones` - Service area definitions
+- `cold_storage_facilities` - Storage facility information
+- `storage_bookings` - Cold storage reservations
+- `delivery_attempts` - Failed delivery tracking
+
+**API Endpoints:**
+- POST `/shipments` - Create shipment
+- GET `/shipments/{id}` - Get shipment details
+- GET `/shipments/{id}/track` - Real-time tracking
+- POST `/shipments/{id}/location` - Update location
+- POST `/shipments/{id}/deliver` - Mark as delivered
+- GET `/storage/facilities` - List storage facilities
+- POST `/storage/book` - Book cold storage
+- GET `/storage/availability` - Check availability
+- GET `/providers` - List logistics providers
+
+**Integration Points:**
+- **Order Service**: Consume `order.confirmed`, publish `shipment.assigned`
+- **Notification Service**: Send delivery updates
+- **External APIs**: GPS tracking services
+- **User Service**: Get farmer/buyer locations
+
+---
+
+### 7. Analytics Service (Port: 8087)
+
+**Technology:** Python 3.11, FastAPI, TimescaleDB, Pandas, Kafka Streams
+
+**Primary Responsibilities:**
+- Real-time dashboard metrics calculation
+- Historical trend analysis
+- Business intelligence reporting
+- Sales analytics (daily, weekly, monthly)
+- Farmer performance metrics
+- Buyer behavior analysis
+- Product popularity tracking
+- Regional sales comparison
+- Revenue forecasting
+- Churn prediction
+- Custom report generation
+- Data export (CSV, Excel, PDF)
+
+**Key Features:**
+- **Real-time Processing**: Kafka Streams for live metrics
+- **Time-series Analysis**: TimescaleDB for efficient time-based queries
+- **Aggregation**: Pre-computed rollups for fast queries
+- **Predictive Analytics**: ML models for forecasting
+- **Customizable Dashboards**: User-defined metrics
+
+**API Endpoints:**
+- GET `/analytics/dashboard` - Main dashboard metrics
+- GET `/analytics/sales` - Sales analytics
+- GET `/analytics/farmers/{id}` - Farmer performance
+- GET `/analytics/products/trending` - Trending products
+- GET `/analytics/revenue` - Revenue reports
+- GET `/analytics/regions` - Regional comparison
+- POST `/analytics/reports` - Generate custom report
+- GET `/analytics/export` - Export data
+
+**Integration Points:**
+- **Kafka**: Consume all events for metrics calculation
+- **TimescaleDB**: Store and query time-series data
+- **All Services**: Pull data for comprehensive analytics
+
+---
+
+### 8. Image Service (Port: 8088)
+
+**Technology:** Python 3.11, FastAPI, TensorFlow, OpenCV, MinIO
+
+**Primary Responsibilities:**
+- Image upload and storage
+- Image compression and optimization
+- Thumbnail generation (multiple sizes)
+- Crop disease detection using CNN
+- Image quality assessment
+- EXIF data extraction and cleaning
+- Watermarking (optional)
+- Image format conversion
+- Batch image processing
+- Image moderation (detect inappropriate content)
+
+**Key Features:**
+- **ML-Powered**: Disease detection with 90%+ accuracy
+- **Multi-size Thumbnails**: Generate 3-4 sizes for responsive display
+- **Async Processing**: Queue-based image processing
+- **CDN Integration**: Upload optimized images to CDN
+- **Disease Database**: 50+ common crop diseases in Bangladesh
+
+**API Endpoints:**
+- POST `/images/upload` - Upload image
+- POST `/images/detect-disease` - Detect crop disease
+- GET `/images/{id}` - Get image metadata
+- POST `/images/compress` - Compress image
+- POST `/images/batch` - Batch upload
+- DELETE `/images/{id}` - Delete image
+
+**Integration Points:**
+- **Product Service**: Process product images
+- **User Service**: Process profile pictures
+- **MinIO/S3**: Store processed images
+- **RabbitMQ**: Async processing queue
+
+---
+
+### 9. Notification Service (Port: 8089)
+
+**Technology:** Spring Boot 3.2, RabbitMQ, External SMS/Email APIs
+
+**Primary Responsibilities:**
+- Multi-channel notification delivery (SMS, Email, Push, In-app)
+- Notification template management (with variables)
+- User notification preferences handling
+- Notification scheduling and batching
+- Delivery status tracking and retry
+- Notification history
+- Priority-based queuing
+- Bulk notification sending
+- Notification analytics (delivery rate, open rate)
+
+**Key Features:**
+- **Priority Queues**: HIGH (OTP, payments), MEDIUM (orders), LOW (marketing)
+- **Template Engine**: Dynamic content with user-specific variables
+- **Rate Limiting**: Prevent spam (max 10 SMS/hour per user)
+- **Dead Letter Queue**: Handle failed notifications
+- **Unsubscribe Management**: Honor user preferences
+
+**Database Tables:**
+- `notification_templates` - Message templates
+- `notification_logs` - Delivery history
+- `notification_preferences` - User preferences
+- `scheduled_notifications` - Future notifications
+
+**API Endpoints:**
+- POST `/notifications/send` - Send notification
+- POST `/notifications/bulk` - Bulk send
+- GET `/notifications/history` - User notification history
+- PUT `/notifications/preferences` - Update preferences
+- POST `/notifications/templates` - Create template
+- GET `/notifications/{id}/status` - Delivery status
+
+**Integration Points:**
+- **All Services**: Consume events and send notifications
+- **External APIs**: SMS gateway, email service, FCM (push)
+
+---
+
+### 10. Price Tracking Service (Port: 8090)
+
+**Technology:** Python 3.11, FastAPI, Celery, PostgreSQL, TimescaleDB
+
+**Primary Responsibilities:**
+- Scrape government commodity price websites (TCB, DAM)
+- Store historical price data
+- Real-time price updates from agricultural exchanges
+- Price trend analysis
+- Price alerts for users
+- Comparative price analysis (district-wise)
+- Price forecasting using time-series models
+- API for current and historical prices
+- Automated price data collection (daily)
+
+**Key Features:**
+- **Web Scraping**: Automated scraping with error handling
+- **Time-series Storage**: Efficient storage in TimescaleDB
+- **ML Forecasting**: Prophet/LSTM models for price prediction
+- **Alerts**: Notify users when prices meet their criteria
+- **Historical Data**: 5+ years of price history
+
+**API Endpoints:**
+- GET `/prices/current` - Current market prices
+- GET `/prices/history` - Historical price data
+- GET `/prices/trends` - Price trend analysis
+- GET `/prices/forecast` - Predicted future prices
+- POST `/prices/alerts` - Set price alert
+- GET `/prices/compare` - Compare prices across districts
+
+**Integration Points:**
+- **Product Service**: Suggest competitive pricing
+- **Notification Service**: Send price alerts
+- **Analytics Service**: Provide price data for analysis
+
+---
+
+### 11. Weather Service (Port: 8091)
+
+**Technology:** Spring Boot 3.2, External Weather APIs, Redis
+
+**Primary Responsibilities:**
+- Fetch weather forecasts for agricultural regions
+- Current weather data by district
+- 7-day and 15-day forecasts
+- Rainfall predictions
+- Temperature extremes alerts
+- Farming advice based on weather
+- Seasonal pattern analysis
+- Disaster warnings (floods, cyclones)
+- API caching to reduce external calls
+
+**Key Features:**
+- **Multi-source Data**: Aggregate from multiple weather APIs
+- **District-level**: Granular weather for each district
+- **Farming Advice**: Context-aware recommendations
+- **Cache Layer**: Redis cache with 1-hour TTL
+
+**API Endpoints:**
+- GET `/weather/current` - Current weather
+- GET `/weather/forecast` - Weather forecast
+- GET `/weather/alerts` - Weather alerts
+- GET `/weather/advice` - Farming advice
+- GET `/weather/history` - Historical weather
+
+**Integration Points:**
+- **External APIs**: OpenWeatherMap, BD Meteorological Dept
+- **Notification Service**: Send weather alerts
+- **ML Service**: Use weather data for predictions
+
+---
+
+### 12. ML Service (Port: 8092)
+
+**Technology:** Python 3.11, FastAPI, TensorFlow, PyTorch, Scikit-learn
+
+**Primary Responsibilities:**
+- Crop disease detection (image classification)
+- Yield prediction based on multiple factors
+- Demand forecasting for products
+- Price prediction models
+- Crop recommendation based on soil/weather
+- Pest identification
+- Quality assessment from images
+- Personalized product recommendations
+- Churn prediction for users
+- Fraud detection for transactions
+
+**Key Features:**
+- **Multiple Models**: Disease (CNN), Yield (Regression), Demand (Time-series)
+- **Model Versioning**: Track and deploy model versions
+- **A/B Testing**: Test model performance
+- **Real-time Inference**: Fast prediction API
+- **Batch Processing**: Handle bulk predictions
+
+**Models:**
+1. Disease Detection: ResNet-50, accuracy 92%
+2. Yield Prediction: Random Forest, RMSE 15%
+3. Price Forecasting: LSTM, MAPE 12%
+4. Recommendation: Collaborative Filtering + Content-based
+
+**API Endpoints:**
+- POST `/ml/disease/detect` - Detect crop disease
+- POST `/ml/yield/predict` - Predict yield
+- POST `/ml/price/forecast` - Forecast prices
+- POST `/ml/demand/forecast` - Forecast demand
+- GET `/ml/recommendations` - Product recommendations
+- POST `/ml/quality/assess` - Assess product quality
+
+**Integration Points:**
+- **Image Service**: Get processed images
+- **Product Service**: Provide recommendations
+- **Analytics Service**: Use predictions for reports
+
+---
+
+## Frontend Architecture (Angular 21+)
+
+### Application Structure
+```
+src/app/
+├── core/                          # Singleton services
+│   ├── auth/
+│   │   ├── auth.service.ts
+│   │   ├── auth.guard.ts
+│   │   ├── role.guard.ts
+│   │   └── auth.interceptor.ts
+│   ├── api/
+│   │   ├── api.service.ts
+│   │   └── api.interceptor.ts
+│   ├── error/
+│   │   └── error.interceptor.ts
+│   └── storage/
+│       └── storage.service.ts
+│
+├── features/                      # Feature modules
+│   ├── auth/
+│   │   ├── login/
+│   │   ├── register/
+│   │   ├── verify-otp/
+│   │   └── auth.routes.ts
+│   │
+│   ├── products/
+│   │   ├── product-list/
+│   │   ├── product-detail/
+│   │   ├── product-create/
+│   │   ├── product-search/
+│   │   ├── store/                # NgRx store
+│   │   │   ├── products.store.ts
+│   │   │   └── products.effects.ts
+│   │   └── products.routes.ts
+│   │
+│   ├── orders/
+│   │   ├── order-create/
+│   │   ├── order-list/
+│   │   ├── order-detail/
+│   │   ├── order-tracking/
+│   │   └── orders.routes.ts
+│   │
+│   ├── profile/
+│   │   ├── farmer-profile/
+│   │   ├── buyer-profile/
+│   │   ├── verification/
+│   │   └── profile.routes.ts
+│   │
+│   ├── dashboard/
+│   │   ├── farmer-dashboard/
+│   │   ├── buyer-dashboard/
+│   │   └── dashboard.routes.ts
+│   │
+│   ├── marketplace/
+│   │   ├── search/
+│   │   ├── categories/
+│   │   └── marketplace.routes.ts
+│   │
+│   └── admin/
+│       ├── users/
+│       ├── verification/
+│       └── admin.routes.ts
+│
+├── shared/                        # Shared components
+│   ├── components/
+│   │   ├── header/
+│   │   ├── footer/
+│   │   ├── loading-spinner/
+│   │   ├── error-display/
+│   │   ├── product-card/
+│   │   ├── rating-stars/
+│   │   └── image-upload/
+│   ├── directives/
+│   │   ├── lazy-load.directive.ts
+│   │   └── permission.directive.ts
+│   ├── pipes/
+│   │   ├── bengali-number.pipe.ts
+│   │   ├── relative-time.pipe.ts
+│   │   └── currency-bd.pipe.ts
+│   └── models/
+│       ├── user.model.ts
+│       ├── product.model.ts
+│       └── order.model.ts
+│
+├── app.component.ts
+├── app.config.ts
+└── app.routes.ts
+```
+
+### Key Angular 21 Features Used
+
+**1. Standalone Components (Default)**
+All components are standalone, no NgModules needed.
+
+**2. NgRx Signals**
+Modern state management with signals instead of observables.
+
+**3. Control Flow Syntax**
+New `@if`, `@for`, `@switch` syntax instead of `*ngIf`, `*ngFor`.
+
+**4. Deferred Loading**
+Use `@defer` for lazy loading components.
+
+**5. Built-in Control Flow**
+Simplified templates with new control flow.
+
+**6. Improved Performance**
+OnPush change detection by default, faster builds with esbuild.
+
+### State Management Strategy
+
+**Global State (NgRx):**
+- Authentication state
+- User profile
+- Shopping cart
+- Notifications
+
+**Local State (Signals):**
+- Form state
+- UI state (modals, tabs)
+- Component-specific data
+
+### Offline-First Strategy
+
+**Service Worker Configuration:**
+- Cache API responses (products, user data)
+- Cache static assets
+- Background sync for orders
+- Push notifications
+
+**IndexedDB Usage:**
+- Store product catalog for offline browsing
+- Queue actions when offline (create product, update profile)
+- Sync when connection restored
+
+### Internationalization (i18n)
+
+**Supported Languages:**
+- Bengali (bn) - Primary
+- English (en) - Secondary
+
+**Implementation:**
+- Use `@angular/localize`
+- Separate builds for each language
+- Runtime language switching
+- RTL support for Bengali
+
+### Responsive Design
+
+**Breakpoints:**
+- Mobile: <640px
+- Tablet: 640-1024px
+- Desktop: >1024px
+
+**Mobile-First Approach:**
+- Progressive enhancement
+- Touch-optimized UI
+- Swipe gestures
+- Bottom navigation
+
+---
+
+## Database Design Strategy
+
+### PostgreSQL Sharding
+
+**Sharding Key:** District/Region
+
+**Shard Distribution:**
+```
+Shard 1: Dhaka Division (Dhaka, Gazipur, Narayanganj, Tangail, Manikganj)
+Shard 2: Chittagong Division (Chittagong, Cox's Bazar, Cumilla, Feni)
+Shard 3: Rajshahi Division (Rajshahi, Rangpur, Bogra, Dinajpur)
+Shard 4: Khulna, Barisal, Sylhet Divisions
+```
+
+**Routing Logic:**
+Based on user's district or product location, route queries to appropriate shard.
+
+**Cross-Shard Queries:**
+For aggregations across shards, use application-level fan-out and merge.
+
+### Redis Caching Strategy
+
+**Cache Categories:**
+1. **User Sessions** - TTL: 30 minutes
+2. **Product Lists** - TTL: 15 minutes
+3. **User Profiles** - TTL: 1 hour
+4. **Price Data** - TTL: 5 minutes
+5. **Static Data** (categories) - TTL: 24 hours
+
+**Cache Invalidation:**
+- Event-driven invalidation via Kafka
+- TTL-based expiration
+- Manual invalidation for critical updates
+
+### TimescaleDB for Time-Series
+
+**Hypertables:**
+- `price_history` - Product price changes over time
+- `order_metrics` - Order counts, revenue over time
+- `user_activity` - User actions timeline
+- `system_metrics` - System performance data
+
+**Retention Policy:**
+- Raw data: 90 days
+- 1-hour aggregates: 1 year
+- Daily aggregates: 5 years
+
+---
+
+## Event-Driven Architecture
+
+### Kafka Topic Design
+
+**Topic Naming Convention:** `<domain>.<entity>.<action>`
+
+**Topics:**
+```
+user.registered          - Partitions: 3,  Replication: 3
+user.verified            - Partitions: 3,  Replication: 3
+user.updated             - Partitions: 3,  Replication: 3
+
+product.created          - Partitions: 6,  Replication: 3
+product.updated          - Partitions: 6,  Replication: 3
+product.deleted          - Partitions: 6,  Replication: 3
+
+order.created            - Partitions: 12, Replication: 3
+order.payment.requested  - Partitions: 12, Replication: 3
+order.confirmed          - Partitions: 12, Replication: 3
+order.completed          - Partitions: 12, Replication: 3
+order.cancelled          - Partitions: 12, Replication: 3
+
+payment.initiated        - Partitions: 6,  Replication: 3
+payment.completed        - Partitions: 6,  Replication: 3
+payment.failed           - Partitions: 6,  Replication: 3
+
+logistics.assigned       - Partitions: 6,  Replication: 3
+logistics.in-transit     - Partitions: 6,  Replication: 3
+logistics.delivered      - Partitions: 6,  Replication: 3
+
+notification.send        - Partitions: 6,  Replication: 3
+price.updated            - Partitions: 3,  Replication: 3
+analytics.event          - Partitions: 12, Replication: 3
+```
+
+### Event Schema (Avro)
+
+**Benefits of Avro:**
+- Schema evolution support
+- Compact binary format
+- Schema registry for validation
+- Backward/forward compatibility
+
+---
+
+## Security Architecture
+
+### Multi-Layer Security
+
+**1. Network Layer:**
+- TLS 1.3 encryption for all connections
+- WAF (Web Application Firewall)
+- DDoS protection via CloudFlare
+- IP whitelisting for admin access
+
+**2. API Gateway Layer:**
+- JWT token validation
+- Rate limiting (100 req/min per user)
+- API key authentication for internal services
+- Request validation
+- CORS policy enforcement
+
+**3. Application Layer:**
+- Input validation (Bean Validation)
+- SQL injection prevention (Prepared statements)
+- XSS protection (Content Security Policy)
+- CSRF protection (Double submit cookies)
+- Output encoding
+
+**4. Data Layer:**
+- Encryption at rest (AES-256)
+- Database connection encryption
+- Sensitive data masking in logs
+- PII data encryption
+- Regular backups with encryption
+
+### Authentication Flow
+
+**OTP-based Login:**
+```
+1. User enters phone number
+2. System generates 6-digit OTP
+3. OTP sent via SMS (expires in 5 min)
+4. User enters OTP
+5. System validates OTP (max 3 attempts)
+6. Issue JWT tokens (access + refresh)
+7. Store refresh token in database
+```
+
+**JWT Structure:**
+```json
+{
+  "sub": "user_12345",
+  "roles": ["ROLE_FARMER"],
+  "district": "Dhaka",
+  "permissions": ["product:create", "order:read"],
+  "exp": 1735567890,
+  "iat": 1735566990
+}
+```
+
+---
+
+## Deployment & Infrastructure
+
+### Kubernetes Architecture
+
+**Namespaces:**
+- `agri-prod` - Production environment
+- `agri-staging` - Staging environment
+- `agri-dev` - Development environment
+
+**Resource Allocation (Per Service):**
+```yaml
+Requests:
+  CPU: 250m
+  Memory: 512Mi
+
+Limits:
+  CPU: 500m
+  Memory: 1Gi
+```
+
+**Replicas:**
+- Auth Service: 3 replicas
+- User Service: 3 replicas
+- Product Service: 5 replicas (high traffic)
+- Order Service: 5 replicas
+- Payment Service: 3 replicas
+- Other services: 2 replicas each
+
+**Auto-scaling:**
+- HPA (Horizontal Pod Autoscaler)
+- Scale based on CPU (70%) and Memory (80%)
+- Min replicas: 2, Max replicas: 10
+
+### CI/CD Pipeline
+
+**Stages:**
+1. **Build** - Compile code, run unit tests
+2. **Test** - Integration tests, code coverage
+3. **Quality** - SonarQube analysis, security scan
+4. **Build Image** - Docker image build and scan
+5. **Push** - Push to container registry
+6. **Deploy Staging** - Auto-deploy to staging
+7. **Deploy Production** - Manual approval required
+
+### Monitoring Setup
+
+**Prometheus Metrics:**
+- JVM metrics (heap, GC, threads)
+- HTTP metrics (request rate, latency, errors)
+- Database metrics (connection pool, query time)
+- Kafka metrics (consumer lag, message rate)
+- Custom business metrics
+
+**Grafana Dashboards:**
+1. System Overview
+2. Service Health
+3. Database Performance
+4. Business Metrics
+5. Error Tracking
+
+**Alerts:**
+- High error rate (>5% for 5 min)
+- High latency (p99 >2s for 5 min)
+- Service down
+- Database connection issues
+- Kafka consumer lag
+
+---
+
+## Performance Optimization
+
+### Caching Strategy
+- **L1**: Browser cache (Service Worker)
+- **L2**: CDN (CloudFlare)
+- **L3**: API Gateway cache
+- **L4**: Redis (application cache)
+- **L5**: Database query cache
+
+### Database Optimization
+- Proper indexing on frequently queried columns
+- Partitioning large tables (orders by month)
+- Materialized views for complex aggregations
+- Read replicas for read-heavy operations
+- Connection pooling (HikariCP)
+
+### API Optimization
+- Pagination for list endpoints
+- Field filtering (return only requested fields)
+- Compression (gzip)
+- HTTP/2 support
+- GraphQL for flexible queries
+
+---
+
+## Cost Estimation
+
+### Monthly Infrastructure Costs (AWS)
+
+**MVP Phase (1,000 active users):**
+- Compute (EKS): $200
+- RDS PostgreSQL: $100
+- ElastiCache Redis: $40
+- ElasticSearch: $50
+- S3 Storage: $30
+- Data Transfer: $50
+- **Total: ~$470/month**
+
+**Growth Phase (50,000 active users):**
+- Compute: $1,200
+- Databases: $600
+- Cache & Search: $300
+- Storage: $150
+- Networking: $250
+- **Total: ~$2,500/month**
+
+---
+
+## Implementation Roadmap
+
+### Phase 1: MVP (Months 1-2)
+- [ ] Authentication & User Management
+- [ ] Product Catalog
+- [ ] Basic Search
+- [ ] Order Management
+- [ ] Payment Integration (bKash)
+- [ ] SMS Notifications
+- [ ] Basic Admin Panel
+
+### Phase 2: Enhanced Features (Months 3-4)
+- [ ] Logistics Integration
+- [ ] Price Tracking
+- [ ] Analytics Dashboard
+- [ ] PWA Mobile App
+- [ ] Multi-language Support
+- [ ] Rating & Review System
+
+### Phase 3: Advanced Features (Months 5-6)
+- [ ] ML Disease Detection
+- [ ] Recommendation Engine
+- [ ] Cold Storage Booking
+- [ ] Micro-loan Marketplace
+- [ ] Advanced Analytics
+- [ ] Community Forum
+
+### Phase 4: Scale & Optimize (Months 7-12)
+- [ ] Performance Tuning
+- [ ] Load Testing
+- [ ] Security Hardening
+- [ ] Multi-region Deployment
+- [ ] Advanced Features based on feedback
+
+---
+
+## Success Criteria
+
+### Technical Metrics
+- System Uptime: 99.9%
+- API Response Time: p95 <500ms
+- Database Query Time: p95 <100ms
+- Order Processing: <3 seconds end-to-end
+- Zero data loss
+
+### Business Metrics
+- 50,000+ registered farmers
+- 5,000+ registered buyers
+- $5M+ GMV in Year 1
+- 20% farmer income increase
+- 50,000+ monthly transactions
+- 4+ star average rating
+
+---
+
+**Document Version:** 2.0  
+**Last Updated:** January 1, 2026  
+**Prepared By:** Platform Architecture Team  
+**Contact:** architecture@agriplatform.bd
+
+---
+
+*This architecture is designed to be scalable, maintainable, and impactful for Bangladesh's agricultural sector.*
