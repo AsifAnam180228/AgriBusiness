@@ -1,0 +1,61 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+
+  cloud:
+    config:
+      server:
+        git:
+          # Local Git repository (can be changed to remote repository later)
+          uri: file://${user.home}/agribusiness-config
+          # For remote repository, use:
+          # uri: https://github.com/your-org/agribusiness-config.git
+          # username: ${GIT_USERNAME}
+          # password: ${GIT_PASSWORD}
+          # default-label: main
+          clone-on-start: true
+          timeout: 10
+          refresh-rate: 30
+        # Native file system as fallback
+        native:
+          search-locations: classpath:/config
+        default-label: master
+
+  # Security Configuration (basic auth for config server)
+  security:
+    user:
+      name: config
+      password: config123
+
+# Eureka Client Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,refresh
+  endpoint:
+    health:
+      show-details: always
+
+# Logging Configuration
+logging:
+  level:
+    org.springframework.cloud.config: DEBUG
+    com.agribusiness.config: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

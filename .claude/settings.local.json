@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" label create \"service:auth\" --color \"FFC400\" --description \"Authentication Service\")",
+      "Bash(\"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" label create \"service:user\" --color \"FFC400\" --description \"User Service\")"
+    ]
+  }
+}

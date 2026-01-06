@@ -1,0 +1,66 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: service-registry
+
+  # Security Configuration
+  security:
+    user:
+      name: admin
+      password: admin123
+
+# Eureka Server Configuration
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: false
+
+  client:
+    # Do not register itself as a client
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+
+  server:
+    # Enable self-preservation mode (prevents mass de-registration during network issues)
+    enable-self-preservation: true
+    eviction-interval-timer-in-ms: 60000
+
+    # Response cache configuration
+    response-cache-update-interval-ms: 30000
+
+    # Renewal configuration
+    renewal-percent-threshold: 0.85
+
+    # Disable delta updates in peer replication
+    disable-delta: false
+
+    # Peer replication configuration
+    max-threads-for-peer-replication: 20
+
+  dashboard:
+    enabled: true
+    path: /
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  endpoint:
+    health:
+      show-details: always
+
+# Logging Configuration
+logging:
+  level:
+    com.netflix.eureka: INFO
+    com.netflix.discovery: INFO
+    com.agribusiness.registry: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

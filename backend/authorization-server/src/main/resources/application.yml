@@ -1,0 +1,99 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: authorization-server
+
+  # Database Configuration (H2 for development)
+  datasource:
+    url: jdbc:h2:mem:authdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # JPA Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # H2 Console (for development only)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # Security Configuration
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: http://localhost:9000
+
+# Eureka Client Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  endpoint:
+    health:
+      show-details: always
+
+# Logging Configuration
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
+    com.agribusiness.authserver: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Custom Application Properties
+agribusiness:
+  auth:
+    # Token validity periods
+    access-token-validity: 3600      # 1 hour in seconds
+    refresh-token-validity: 604800   # 7 days in seconds
+
+    # JWT signing key (should be externalized in production)
+    jwt-signing-key: changeme-this-should-be-a-very-long-and-secure-key
+
+    # OAuth2 clients configuration
+    clients:
+      api-gateway:
+        client-id: api-gateway
+        client-secret: gateway-secret
+        redirect-uris:
+          - http://localhost:8080/login/oauth2/code/api-gateway
+          - http://localhost:8080/authorized
+
+      mobile-app:
+        client-id: mobile-app
+        client-secret: mobile-secret
+        redirect-uris:
+          - com.agribusiness.mobile://authorized
+
+      service-client:
+        client-id: service-client
+        client-secret: service-secret
+
+      web-client:
+        client-id: web-client
+        client-secret: web-secret
